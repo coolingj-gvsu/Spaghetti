@@ -33,6 +33,12 @@ else
         Export to PDF
     </a>
 
+    <BarChart Title="Monthly sales by region"
+              Labels="ShortMonths"
+              TooltipLabels="LongMonths"
+              Series="ChartSeries"
+              Stacked="true" />
+
     <table class="table table-striped">
         <thead>
             <tr>
@@ -116,6 +122,18 @@ else
 
     private decimal MonthTotal(DateOnly month) =>
         sales.Where(s => s.Month == month).Sum(s => s.Amount);
+
+    private List<string> ShortMonths => months.Select(m => m.ToString("MMM")).ToList();
+
+    private List<string> LongMonths => months.Select(m => m.ToString("MMM yyyy")).ToList();
+
+    // One stacked series per region, colored in a fixed order.
+    private List<ChartSeries> ChartSeries => regions
+        .Select((region, i) => new ChartSeries(
+            region,
+            months.Select(m => Amount(m, region)).ToList(),
+            ChartColors.Ordered[i % ChartColors.Ordered.Length]))
+        .ToList();
 
     private decimal RegionTotal(string region) =>
         sales.Where(s => s.Region == region).Sum(s => s.Amount);

@@ -33,6 +33,12 @@ else
         Export to PDF
     </a>
 
+    <BarChart Title="Monthly expenses by department"
+              Labels="ShortMonths"
+              TooltipLabels="LongMonths"
+              Series="ChartSeries"
+              Stacked="true" />
+
     <table class="table table-striped">
         <thead>
             <tr>
@@ -119,6 +125,18 @@ else
 
     private decimal MonthTotal(DateOnly month) =>
         expenses.Where(e => e.Month == month).Sum(e => e.Amount);
+
+    private List<string> ShortMonths => months.Select(m => m.ToString("MMM")).ToList();
+
+    private List<string> LongMonths => months.Select(m => m.ToString("MMM yyyy")).ToList();
+
+    // One stacked series per department, colored in a fixed order.
+    private List<ChartSeries> ChartSeries => departments
+        .Select((department, i) => new ChartSeries(
+            department,
+            months.Select(m => Amount(m, department)).ToList(),
+            ChartColors.Ordered[i % ChartColors.Ordered.Length]))
+        .ToList();
 
     private decimal DepartmentTotal(string department) =>
         expenses.Where(e => e.Department == department).Sum(e => e.Amount);

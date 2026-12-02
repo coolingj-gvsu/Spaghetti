@@ -33,6 +33,12 @@ else
         Export to PDF
     </a>
 
+    <BarChart Title="Monthly sales, expenses, and profit"
+              Labels="ShortMonths"
+              TooltipLabels="LongMonths"
+              Series="BarSeries"
+              Line="ProfitSeries" />
+
     <table class="table table-striped">
         <thead>
             <tr>
@@ -106,6 +112,22 @@ else
 
     private decimal MonthExpenses(DateOnly month) =>
         expenses.Where(e => e.Month == month).Sum(e => e.Amount);
+
+    private List<string> ShortMonths => months.Select(m => m.ToString("MMM")).ToList();
+
+    private List<string> LongMonths => months.Select(m => m.ToString("MMM yyyy")).ToList();
+
+    // Sales and expenses side by side, with profit drawn as a line.
+    private List<ChartSeries> BarSeries =>
+    [
+        new("Sales", months.Select(MonthSales).ToList(), ChartColors.Blue),
+        new("Expenses", months.Select(MonthExpenses).ToList(), ChartColors.Orange)
+    ];
+
+    private ChartSeries ProfitSeries => new(
+        "Profit",
+        months.Select(m => MonthSales(m) - MonthExpenses(m)).ToList(),
+        ChartColors.Aqua);
 
     private decimal TotalSales => sales.Sum(s => s.Amount);
 
